@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>El Mundo de María Celeste ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --fresa:#FF5E78; --sol:#FFC93C; --lima:#58CC6D; --cielo:#45A6FF; --uva:#9B5DE5;
+    --rojo:#E63946; --naranja:#FF9F1C; --crema:#FFF7E8; --tinta:#3A2E55;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden}
+  body{
+    font-family:'Nunito',sans-serif;color:var(--tinta);background:var(--crema);
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(255,201,60,.18) 0 90px, transparent 90px),
+      radial-gradient(circle at 85% 15%, rgba(69,166,255,.15) 0 70px, transparent 70px),
+      radial-gradient(circle at 80% 85%, rgba(255,94,120,.14) 0 110px, transparent 110px),
+      radial-gradient(circle at 10% 80%, rgba(88,204,109,.16) 0 80px, transparent 80px);
+  }
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;transition:opacity .3s;overflow-y:auto}
+  .hidden{opacity:0;pointer-events:none}
+  .tituloArco{
+    font-family:'Fredoka',sans-serif;font-weight:700;line-height:1.05;text-align:center;
+    background:linear-gradient(90deg,var(--fresa),var(--sol),var(--lima),var(--cielo),var(--uva));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 0 rgba(58,46,85,.18));
+  }
+  /* ---------- INTRO (nombre) ---------- */
+  #intro .tituloArco{font-size:clamp(34px,8vw,64px)}
+  #intro .estrellaGrande{width:clamp(110px,24vw,170px);margin-bottom:6px;animation:flota 3s ease-in-out infinite}
+  @keyframes flota{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}
+  #intro p{font-weight:800;font-size:clamp(15px,3vw,19px);margin:10px 0 6px;opacity:.8;text-align:center}
+  #nombreIn{
+    font-family:'Fredoka',sans-serif;font-size:clamp(20px,4.5vw,28px);font-weight:600;text-align:center;
+    border:4px solid var(--uva);border-radius:20px;padding:12px 18px;width:min(340px,86vw);outline:none;
+    background:#fff;color:var(--tinta);
+  }
+  #nombreIn:focus{border-color:var(--cielo)}
+  #btnJugar{
+    margin-top:16px;border:none;cursor:pointer;font-family:'Fredoka',sans-serif;font-weight:700;color:#fff;
+    background:linear-gradient(135deg,var(--fresa),var(--uva));border-radius:26px;
+    padding:16px 44px;font-size:clamp(22px,5vw,30px);box-shadow:0 8px 0 rgba(58,46,85,.25);
+  }
+  #btnJugar:active{transform:translateY(6px);box-shadow:0 2px 0 rgba(58,46,85,.25)}
+  /* ---------- HOME ---------- */
+  #home h1{font-size:clamp(30px,6.5vw,56px)}
+  #home p.sub{font-weight:800;font-size:clamp(15px,3vw,20px);margin:6px 0 18px;opacity:.78;text-align:center}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;width:min(820px,96vw)}
+  .card{
+    border:none;cursor:pointer;border-radius:24px;padding:15px 8px 13px;
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:clamp(14px,2.4vw,19px);color:#fff;
+    box-shadow:0 7px 0 rgba(58,46,85,.22);transition:transform .12s, box-shadow .12s;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+  }
+  .card span.ico{font-size:clamp(34px,6vw,50px);line-height:1;filter:drop-shadow(0 3px 2px rgba(0,0,0,.18))}
+  .card:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(58,46,85,.22)}
+  .c1{background:var(--fresa)} .c2{background:var(--sol);color:#5a4300} .c3{background:var(--lima)}
+  .c4{background:var(--naranja)} .c5{background:var(--cielo)} .c6{background:var(--uva)} .c7{background:var(--rojo)}
+  /* ---------- GAME ---------- */
+  #game{justify-content:flex-start;padding-top:8px}
+  .mirror{
+    position:relative;width:min(96vw,860px);aspect-ratio:4/3;max-height:64vh;
+    border-radius:36px;padding:8px;
+    background:conic-gradient(from var(--ang,0deg),var(--fresa),var(--sol),var(--lima),var(--cielo),var(--uva),var(--fresa));
+    animation:gira 7s linear infinite;box-shadow:0 14px 34px rgba(58,46,85,.28);
+  }
+  @property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+  @keyframes gira{to{--ang:360deg}}
+  @media (prefers-reduced-motion:reduce){.mirror{animation:none}#intro .estrellaGrande{animation:none}}
+  .mirror-inner{position:relative;width:100%;height:100%;border-radius:28px;overflow:hidden;background:#1a1430}
+  video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+  canvas#lienzo{position:absolute;inset:0;width:100%;height:100%}
+  .hud-top{display:flex;align-items:center;gap:8px;width:min(96vw,860px);margin-bottom:6px}
+  .btn{
+    border:none;cursor:pointer;font-family:'Fredoka',sans-serif;font-weight:600;color:#fff;
+    border-radius:16px;padding:9px 15px;font-size:16px;box-shadow:0 5px 0 rgba(58,46,85,.22);
+  }
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(58,46,85,.22)}
+  #btnBack{background:var(--fresa)}
+  #gTitle{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(15px,3.4vw,22px);flex:1;text-align:center}
+  #stars{font-size:clamp(15px,3vw,20px);font-weight:800;background:#fff;border-radius:16px;padding:7px 12px;box-shadow:0 4px 0 rgba(58,46,85,.15)}
+  #btnMic{background:#8d8d97;display:none}
+  #btnMic.on{background:var(--lima)}
+  #subBar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:min(96vw,860px);margin-top:8px}
+  #subBar .btn{font-size:15px;padding:8px 14px;background:#fff;color:var(--tinta);box-shadow:0 4px 0 rgba(58,46,85,.15)}
+  #subBar .btn.sel{background:var(--cielo);color:#fff}
+  .hud-bottom{display:flex;align-items:center;gap:10px;width:min(96vw,860px);margin-top:8px}
+  #burbuja{
+    flex:1;background:#fff;border-radius:20px;padding:10px 16px;min-height:50px;
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:clamp(15px,3.2vw,21px);
+    box-shadow:0 6px 0 rgba(58,46,85,.15);display:flex;align-items:center;
+  }
+  #mascota{width:clamp(56px,11vw,76px);flex-shrink:0;cursor:pointer}
+  #mascota svg{width:100%;height:auto;overflow:visible}
+  #mascota .ojo{transform-box:fill-box;transform-origin:center;animation:parpadea 4.2s infinite}
+  @keyframes parpadea{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+  #mascota #boca{transform-box:fill-box;transform-origin:center}
+  #mascota.talk{animation:saltaM .4s ease-in-out infinite alternate}
+  #mascota.talk #boca{animation:hablaB .16s ease-in-out infinite alternate}
+  @keyframes saltaM{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-7px) rotate(5deg)}}
+  @keyframes hablaB{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
+  #btnSkip{background:var(--cielo);display:none}
+  #toast{
+    position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(0);
+    font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(30px,7vw,58px);color:#fff;
+    background:var(--lima);padding:16px 32px;border-radius:28px;box-shadow:0 12px 30px rgba(0,0,0,.25);
+    z-index:50;text-align:center;transition:transform .25s cubic-bezier(.2,1.6,.4,1);pointer-events:none;
+  }
+  #toast.show{transform:translate(-50%,-50%) scale(1)}
+  #toast.mal{background:var(--fresa)}
+  #loader{position:fixed;inset:0;background:rgba(58,46,85,.86);z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px}
+  #loader .big{font-family:'Fredoka',sans-serif;font-size:clamp(22px,5vw,36px);font-weight:700}
+  #loader .spin{font-size:60px;animation:gira2 1.4s linear infinite;margin-bottom:12px}
+  @keyframes gira2{to{transform:rotate(360deg)}}
+  #loader small{margin-top:10px;font-weight:800;opacity:.8}
+  #notice{position:fixed;inset:0;background:rgba(58,46,85,.94);z-index:70;display:none;align-items:center;justify-content:center;color:#fff;padding:26px;text-align:center}
+  #notice .box{max-width:520px;font-weight:800;font-size:17px;line-height:1.5}
+  #notice .box b{color:var(--sol)}
+  #picker{position:fixed;inset:0;background:rgba(58,46,85,.8);z-index:55;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+  #picker h2{font-family:'Fredoka',sans-serif;color:#fff;font-size:clamp(22px,5vw,34px);text-align:center}
+  #picker .opciones{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  #picker .op{
+    border:none;cursor:pointer;border-radius:24px;padding:18px 22px;min-width:140px;
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:19px;color:#fff;
+    box-shadow:0 7px 0 rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;gap:8px;
+  }
+  #picker .op span{font-size:52px;line-height:1}
+  #picker .op:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .c8{background:#0E9594} .c9{background:#5C6BC0}
+  #resul{position:fixed;inset:0;background:rgba(58,46,85,.88);z-index:58;display:none;align-items:center;justify-content:center;padding:20px}
+  #resul .rbox{background:#fff;border-radius:30px;padding:26px 30px;max-width:480px;width:100%;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+  #resul h2{font-family:'Fredoka',sans-serif;font-size:clamp(24px,5vw,34px);color:var(--tinta)}
+  #rPts{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(46px,11vw,72px);color:var(--fresa);margin:6px 0}
+  #rRank{font-weight:800;font-size:16px;margin:8px 0 14px;line-height:1.7}
+  #rRank b{color:var(--cielo)}
+  #resul .rbtns{display:flex;gap:10px;justify-content:center}
+  #rRev{background:var(--lima)} #rMenu{background:var(--uva)}
+</style>
+</head>
+<body>
+
+<!-- INTRO: NOMBRE -->
+<div class="screen" id="intro">
+  <svg class="estrellaGrande" viewBox="0 0 100 100">
+    <path d="M50 4 L61.8 33.8 L93.7 35.8 L69 56.2 L77 87.2 L50 70 L23 87.2 L31 56.2 L6.3 35.8 L38.2 33.8 Z" fill="#FFC93C" stroke="#E8A800" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="41" cy="47" r="4.5" fill="#3A2E55"/><circle cx="59" cy="47" r="4.5" fill="#3A2E55"/>
+    <circle cx="34" cy="56" r="3.5" fill="#FF9DB0" opacity=".8"/><circle cx="66" cy="56" r="3.5" fill="#FF9DB0" opacity=".8"/>
+    <path d="M42 59 Q50 67 58 59" stroke="#3A2E55" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  </svg>
+  <h1 class="tituloArco">EL MUNDO DE<br>MARÍA CELESTE</h1>
+  <p>¡Hola! Soy <b>Chispa</b> ⭐ ¿Cómo te llamas?</p>
+  <input id="nombreIn" maxlength="14" placeholder="Tu nombre..." autocomplete="off">
+  <button id="btnJugar">¡A JUGAR! 🎉</button>
+</div>
+
+<!-- HOME -->
+<div class="screen hidden" id="home">
+  <h1 class="tituloArco">EL MUNDO DE MARÍA CELESTE</h1>
+  <p class="sub" id="saludoHome">✨ ¡Elige un juego! ✨</p>
+  <div class="cards">
+    <button class="card c1" data-game="dibujo"><span class="ico">🖌️</span>Dibujo mágico</button>
+    <button class="card c2" data-game="figuras"><span class="ico">🔷</span>Toca la figura</button>
+    <button class="card c3" data-game="animales"><span class="ico">🦁</span>Mundo animal</button>
+    <button class="card c4" data-game="carita"><span class="ico">🐱</span>Carita de animal</button>
+    <button class="card c5" data-game="baile"><span class="ico">🕺</span>Baila conmigo</button>
+    <button class="card c6" data-game="tesoro"><span class="ico">🔎</span>Búsqueda del tesoro</button>
+    <button class="card c7" data-game="quiz"><span class="ico">👍</span>Quiz de gestos</button>
+    <button class="card c8" data-game="torneo"><span class="ico">🏆</span>Torneo de Oficina</button>
+    <button class="card c9" data-game="catastro"><span class="ico">🏛️</span>Quiz de Catastro</button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div class="screen hidden" id="game">
+  <div class="hud-top">
+    <button class="btn" id="btnBack">⬅</button>
+    <div id="gTitle"></div>
+    <button class="btn" id="btnMic" title="Control por voz">🎤</button>
+    <div id="stars">⭐ 0</div>
+  </div>
+  <div class="mirror">
+    <div class="mirror-inner">
+      <video id="cam" playsinline muted></video>
+      <canvas id="lienzo"></canvas>
+    </div>
+  </div>
+  <div id="subBar"></div>
+  <div class="hud-bottom">
+    <div id="mascota">
+      <svg viewBox="0 0 100 100">
+        <path d="M50 4 L61.8 33.8 L93.7 35.8 L69 56.2 L77 87.2 L50 70 L23 87.2 L31 56.2 L6.3 35.8 L38.2 33.8 Z" fill="#FFC93C" stroke="#E8A800" stroke-width="3" stroke-linejoin="round"/>
+        <circle class="ojo" cx="41" cy="47" r="4.5" fill="#3A2E55"/><circle class="ojo" cx="59" cy="47" r="4.5" fill="#3A2E55"/>
+        <circle cx="34" cy="56" r="3.5" fill="#FF9DB0" opacity=".8"/><circle cx="66" cy="56" r="3.5" fill="#FF9DB0" opacity=".8"/>
+        <path id="boca" d="M42 59 Q50 67 58 59" stroke="#3A2E55" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div id="burbuja">¡Hola!</div>
+    <button class="btn" id="btnSkip">Otro 🔄</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="resul"><div class="rbox">
+  <h2 id="rTit"></h2><div id="rPts"></div><div id="rRank"></div>
+  <div class="rbtns"><button class="btn" id="rRev">🔄 REVANCHA</button><button class="btn" id="rMenu">🏠 Menú</button></div>
+</div></div>
+<div id="picker"><h2 id="pickerTitulo"></h2><div class="opciones" id="pickerOps"></div></div>
+<div id="loader">
+  <div class="spin">✨</div>
+  <div class="big" id="loaderTxt">Preparando la magia...</div>
+  <small>La primera vez tarda un poquito ⏳</small>
+</div>
+<div id="notice"><div class="box" id="noticeTxt"></div></div>
+
+<script>
+window.__APP_OK=false;
+setTimeout(function(){ if(!window.__APP_OK){
+  var n=document.getElementById('notice');
+  document.getElementById('noticeTxt').innerHTML=
+    'Este entorno bloqueó la cámara o los modelos de IA.<br><br>'+
+    '<b>Solución:</b> ábrelo en un navegador real (no dentro de otra app). '+
+    'En computador usa <b>Chrome</b>; en iPhone usa <b>Safari</b>. '+
+    'Si estás dentro de otra app, toca ··· y elige "Abrir en Safari". 🪄';
+  n.style.display='flex';
+}},8000);
+</script>
+<script type="module">
+import { FilesetResolver, GestureRecognizer, PoseLandmarker, ObjectDetector, FaceLandmarker, ImageClassifier }
+  from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm";
+
+window.__APP_OK=true;
+const $=id=>document.getElementById(id);
+const ES_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const DEL=ES_IOS?"CPU":"GPU";  /* iOS Safari falla con GPU en MediaPipe */
+const video=$('cam'), canvas=$('lienzo'), ctx=canvas.getContext('2d');
+const burbuja=$('burbuja'), mascota=$('mascota'), starsEl=$('stars'), toast=$('toast');
+const loader=$('loader'), loaderTxt=$('loaderTxt'), subBar=$('subBar');
+
+/* ================= NOMBRE ================= */
+let nombre='';
+try{ nombre=localStorage.getItem('mc_nombre')||''; }catch(e){}
+if(nombre) $('nombreIn').value=nombre;
+const N=()=>nombre||'amiguito';
+
+/* ================= AUDIO ================= */
+let AC=null;
+function audio(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }
+function tone(f,dur=.15,type='triangle',delay=0,vol=.18){
+  if(!AC) return;
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);
+  const t=AC.currentTime+delay;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);
+  g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.start(t);o.stop(t+dur+.05);
+}
+const sndPop  =()=>{tone(720,.09);tone(1080,.10,'triangle',.05);};
+const sndFanfa=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',i*.11,.2));
+const sndBoop =()=>tone(180,.3,'sine',0,.14);
+const sndPoof =()=>{tone(400,.12,'sawtooth',0,.08);tone(240,.18,'sawtooth',.06,.08);};
+const sndTic  =()=>tone(1000,.05,'square',0,.07);
+
+/* ritmo de tambor (baile) */
+let ritmoTimer=null, beat=0;
+function kick(){ if(!AC)return; const o=AC.createOscillator(),g=AC.createGain();
+  o.type='sine';o.connect(g);g.connect(AC.destination);
+  const t=AC.currentTime;
+  o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(48,t+.12);
+  g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);
+  o.start(t);o.stop(t+.2);
+}
+const hat=()=>tone(6500,.04,'square',0,.05);
+function startRitmo(bpm=105){
+  stopRitmo(); audio(); beat=0;
+  ritmoTimer=setInterval(()=>{ (beat++%2===0)?kick():hat(); },60000/bpm/2);
+}
+function stopRitmo(){ if(ritmoTimer){clearInterval(ritmoTimer);ritmoTimer=null;} }
+
+/* ================= VOZ (HABLA con cola, no se corta) ================= */
+let vozES=null, ttsQ=[], speaking=false;
+function cargarVoz(){
+  const vs=speechSynthesis.getVoices();
+  vozES=vs.find(v=>/es[-_](MX|US|CO|419)/i.test(v.lang))||vs.find(v=>v.lang.toLowerCase().startsWith('es'))||null;
+}
+if('speechSynthesis' in window){ cargarVoz(); speechSynthesis.onvoiceschanged=cargarVoz; }
+function limpia(t){ return t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F]/gu,''); }
+function habla(txt,urgente=false){
+  if(urgente){ ttsQ=[]; try{speechSynthesis.cancel();}catch(e){} speaking=false; }
+  ttsQ.push(txt); bombea();
+}
+function bombea(){
+  if(speaking||!ttsQ.length) return;
+  const txt=ttsQ.shift();
+  burbuja.textContent=txt;
+  if(!('speechSynthesis' in window)) return;
+  speaking=true; pausaMic();
+  const u=new SpeechSynthesisUtterance(limpia(txt));
+  u.lang='es-ES'; if(vozES) u.voice=vozES;
+  u.pitch=1.25; u.rate=.95;
+  u.onstart=()=>mascota.classList.add('talk');
+  const fin=()=>{
+    speaking=false;
+    if(!ttsQ.length){ mascota.classList.remove('talk'); reanudaMic(); }
+    bombea();
+  };
+  u.onend=fin; u.onerror=fin;
+  speechSynthesis.speak(u);
+}
+function grita(txt,mal=false,ms=1500){
+  toast.textContent=txt; toast.classList.toggle('mal',mal);
+  toast.classList.add('show');
+  clearTimeout(grita._t); grita._t=setTimeout(()=>toast.classList.remove('show'),ms);
+}
+
+/* ================= ESCUCHA (control por voz) ================= */
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null, micOn=false, recPausa=false;
+const btnMic=$('btnMic');
+if(SRC){
+  btnMic.style.display='block';
+  rec=new SRC(); rec.lang='es-CO'; rec.continuous=true; rec.interimResults=false;
+  rec.onresult=e=>{ const t=e.results[e.results.length-1][0].transcript.toLowerCase(); vozCmd(t); };
+  rec.onend=()=>{ if(micOn&&!recPausa){ try{rec.start();}catch(e){} } };
+  rec.onerror=()=>{};
+  btnMic.onclick=()=>{
+    micOn=!micOn; btnMic.classList.toggle('on',micOn);
+    btnMic.textContent=micOn?'🎤':'🎤';
+    if(micOn){ try{rec.start();}catch(e){} habla('¡Te escucho, '+N()+'! Di un color, o di: borrar, u otro.'); }
+    else { recPausa=false; try{rec.stop();}catch(e){} }
+  };
+}
+function pausaMic(){ if(rec&&micOn){ recPausa=true; try{rec.stop();}catch(e){} } }
+function reanudaMic(){ if(rec&&micOn){ recPausa=false; try{rec.start();}catch(e){} } }
+
+/* ================= CHISPA: frases ================= */
+const ANIMOS=['¡Muy bien, NOMBRE!','¡Eres increíble, NOMBRE!','¡Wow, NOMBRE, qué bien lo haces!','¡Sigue así, campeón!','¡Bravo, NOMBRE!','¡Eso estuvo genial!'];
+const CONSUELOS=['No pasa nada, NOMBRE, ¡inténtalo otra vez!','¡Casi casi! Tú puedes, NOMBRE.','¡Sigue intentando, lo vas a lograr!'];
+const animo=()=>habla(ANIMOS[Math.floor(Math.random()*ANIMOS.length)].replace('NOMBRE',N()));
+const consuelo=()=>habla(CONSUELOS[Math.floor(Math.random()*CONSUELOS.length)].replace('NOMBRE',N()));
+mascota.onclick=()=>{ audio(); sndPop(); habla('¡Hola '+N()+'! Soy Chispa, tu estrella amiga. ¡Vamos a jugar!'); };
+
+/* ================= CÁMARA ================= */
+async function startCamera(){
+  if(video.srcObject) return;
+  video.setAttribute('playsinline','');video.setAttribute('muted','');video.muted=true;
+  let st;
+  try{
+    st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:854},height:{ideal:640}},audio:false});
+  }catch(e){
+    st=await navigator.mediaDevices.getUserMedia({video:true,audio:false}); /* fallback iOS */
+  }
+  video.srcObject=st;
+  await new Promise(r=>{ if(video.readyState>=2) r(); else video.onloadeddata=r; });
+  try{ await video.play(); }catch(e){}
+}
+function fitCanvas(){
+  if(canvas.width!==video.videoWidth||canvas.height!==video.videoHeight){
+    canvas.width=video.videoWidth||640; canvas.height=video.videoHeight||480;
+  }
+}
+const MX=x=>(1-x)*canvas.width, MY=y=>y*canvas.height;
+
+/* ================= MODELOS (carga perezosa por módulo) ================= */
+let fileset=null, recoG=null, recoP=null, recoO=null, recoF=null, recoC=null;
+async function getFileset(){
+  if(!fileset) fileset=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  return fileset;
+}
+async function modelo(tipo){
+  const fs=await getFileset();
+  if(tipo==='manos'&&!recoG){
+    loaderTxt.textContent='Despertando las manos mágicas 🪄';
+    recoG=await GestureRecognizer.createFromOptions(fs,{
+      baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task",delegate:DEL},
+      runningMode:"VIDEO",numHands:2});
+  }
+  if(tipo==='pose'&&!recoP){
+    loaderTxt.textContent='Despertando la magia del cuerpo 💃';
+    recoP=await PoseLandmarker.createFromOptions(fs,{
+      baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:DEL},
+      runningMode:"VIDEO",numPoses:1});
+  }
+  if(tipo==='objetos'&&!recoO){
+    loaderTxt.textContent='Abriendo los ojos del espejo 👀';
+    recoO=await ObjectDetector.createFromOptions(fs,{
+      baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite",delegate:DEL},
+      runningMode:"VIDEO",scoreThreshold:0.4,maxResults:5});
+  }
+  if(tipo==='cara'&&!recoF){
+    loaderTxt.textContent='Preparando la carita mágica 🐱';
+    recoF=await FaceLandmarker.createFromOptions(fs,{
+      baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",delegate:DEL},
+      runningMode:"VIDEO",numFaces:1,outputFaceBlendshapes:true});
+  }
+  if(tipo==='clasif'&&!recoC){
+    loaderTxt.textContent='Cargando el ojo de águila 🦅';
+    recoC=await ImageClassifier.createFromOptions(fs,{
+      baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/image_classifier/efficientnet_lite0/float32/1/efficientnet_lite0.tflite",delegate:DEL},
+      runningMode:"VIDEO",maxResults:5});
+  }
+}
+
+/* ================= EMOJIS BONITOS (Twemoji SVG con respaldo) ================= */
+const emojiCache={};
+function emojiImg(e){
+  if(emojiCache[e]) return emojiCache[e];
+  const code=[...e].map(c=>c.codePointAt(0).toString(16)).filter(c=>c!=='fe0f').join('-');
+  const img=new Image(); img.crossOrigin='anonymous'; img._ok=false;
+  img.onload=()=>img._ok=true;
+  img.src='https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/'+code+'.svg';
+  emojiCache[e]=img; return img;
+}
+function pintaEmoji(e,x,y,s){
+  const img=emojiImg(e);
+  if(img._ok) ctx.drawImage(img,x-s/2,y-s/2,s,s);
+  else{ ctx.font=s*0.9+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(e,x,y); ctx.textBaseline='alphabetic'; }
+}
+
+/* ================= CONFETI ================= */
+let confeti=[];
+function lanzaConfeti(x,y,n=24){
+  const cols=['#FF5E78','#FFC93C','#58CC6D','#45A6FF','#9B5DE5'];
+  for(let i=0;i<n;i++) confeti.push({x,y,vx:(Math.random()-.5)*9,vy:-Math.random()*8-2,g:.35,r:4+Math.random()*5,c:cols[i%5],life:60});
+}
+function pintaConfeti(){
+  confeti=confeti.filter(p=>p.life>0);
+  for(const p of confeti){
+    p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.life--;
+    ctx.globalAlpha=Math.min(1,p.life/20);
+    ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+}
+
+/* ================= MOTOR ================= */
+let current=null, raf=null, stars=0;
+function setStars(n){stars=n;starsEl.textContent='⭐ '+n;}
+function stopLoop(){ if(raf) cancelAnimationFrame(raf); raf=null; }
+function loop(fn){
+  stopLoop();
+  const step=()=>{ if(current){ fitCanvas(); ctx.clearRect(0,0,canvas.width,canvas.height); try{fn(performance.now());}catch(e){console.error(e);} pintaConfeti(); raf=requestAnimationFrame(step);} };
+  raf=requestAnimationFrame(step);
+}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const extendido=(lm,tip,pip)=>dist(lm[tip],lm[0])>dist(lm[pip],lm[0])*1.08;
+
+/* selector grande (entornos / modos) */
+const picker=$('picker');
+function showPicker(titulo,ops){
+  $('pickerTitulo').textContent=titulo;
+  const cont=$('pickerOps'); cont.innerHTML='';
+  ops.forEach(o=>{
+    const b=document.createElement('button');
+    b.className='op'; b.style.background=o.col||'#45A6FF';
+    b.innerHTML='<span>'+o.e+'</span>'+o.label;
+    b.onclick=()=>{ picker.style.display='none'; sndPop(); o.cb(); };
+    cont.appendChild(b);
+  });
+  picker.style.display='flex';
+}
+/* ============================================================
+   JUEGO 1: DIBUJO MÁGICO (puño mejorado + colores por voz)
+   ============================================================ */
+const PALETA=[
+  {c:'#E63946',n:'rojo',voz:['rojo','roja']},
+  {c:'#FF9F1C',n:'naranja',voz:['naranja']},
+  {c:'#FFC93C',n:'amarillo',voz:['amarillo','amarilla']},
+  {c:'#58CC6D',n:'verde',voz:['verde']},
+  {c:'#45A6FF',n:'azul',voz:['azul']},
+  {c:'#9B5DE5',n:'morado',voz:['morado','morada','violeta','lila']},
+  {c:'#FF5E78',n:'rosado',voz:['rosado','rosada','rosa']},
+  {c:'#FFFFFF',n:'blanco',voz:['blanco','blanca']}
+];
+let trazos=[], trazoActivo=null, colorSel=4, dwell={i:-1,t:0}, fistT=0;
+function setColor(i,porVoz=false){
+  if(colorSel===i) return;
+  colorSel=i; sndPop();
+  habla(porVoz?('¡Color '+PALETA[i].n+'! Te escuché, '+N()+'.'):('¡Color '+PALETA[i].n+'!'));
+}
+function limpiarLienzo(){
+  trazos=[]; trazoActivo=null; fistT=0; sndPoof();
+  habla('¡Borrado! Lienzo limpio, '+N()+' 🪄');
+  lanzaConfeti(canvas.width/2,canvas.height/2,18);
+}
+function esPuno(lm,g){
+  if(g==='Closed_Fist') return true;
+  /* geometría: los 4 dedos doblados (punta más cerca de la muñeca que el nudillo) */
+  const dob=(tip,pip)=>dist(lm[tip],lm[0])<dist(lm[pip],lm[0])*1.02;
+  return dob(8,6)&&dob(12,10)&&dob(16,14)&&dob(20,18);
+}
+function juegoDibujo(now){
+  const r=recoG.recognizeForVideo(video,now);
+  const R=canvas.height*0.036, px=R*1.9;
+  PALETA.forEach((p,i)=>{
+    const py=canvas.height*0.12+i*R*2.45;
+    ctx.beginPath();ctx.arc(px,py,R,0,7);ctx.fillStyle=p.c;ctx.fill();
+    ctx.lineWidth=i===colorSel?6:3;ctx.strokeStyle=i===colorSel?'#3A2E55':'rgba(255,255,255,.85)';ctx.stroke();
+  });
+  ctx.lineCap='round';ctx.lineJoin='round';
+  for(const t of trazos.concat(trazoActivo?[trazoActivo]:[])){
+    if(t.pts.length<2) continue;
+    ctx.beginPath();ctx.moveTo(t.pts[0].x,t.pts[0].y);
+    for(const q of t.pts) ctx.lineTo(q.x,q.y);
+    ctx.strokeStyle=t.c;ctx.lineWidth=14;ctx.stroke();
+  }
+  let dibujando=false;
+  if(r.landmarks && r.landmarks.length){
+    const lm=r.landmarks[0];
+    const g=r.gestures.length?r.gestures[0][0].categoryName:'';
+    const tip={x:MX(lm[8].x),y:MY(lm[8].y)};
+    /* PUÑO mejorado: doble detección + anillo de progreso */
+    if(esPuno(lm,g)){
+      fistT+=16;
+      const c={x:MX(lm[9].x),y:MY(lm[9].y)};
+      ctx.beginPath();ctx.arc(c.x,c.y,34,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,fistT/600));
+      ctx.lineWidth=9;ctx.strokeStyle='#FF5E78';ctx.stroke();
+      if(fistT>600) limpiarLienzo();
+    } else fistT=Math.max(0,fistT-40);
+    /* paleta por dedo (mantener medio segundo) */
+    let sobre=-1;
+    PALETA.forEach((p,i)=>{ const py=canvas.height*0.12+i*R*2.45; if(Math.hypot(tip.x-px,tip.y-py)<R*1.35) sobre=i; });
+    if(sobre>=0){
+      if(dwell.i===sobre){ dwell.t+=16; if(dwell.t>500){setColor(sobre);dwell.t=0;} }
+      else dwell={i:sobre,t:0};
+    } else dwell={i:-1,t:0};
+    dibujando = fistT<80 && sobre<0 && extendido(lm,8,6) && !extendido(lm,12,10);
+    if(dibujando){
+      if(!trazoActivo) trazoActivo={c:PALETA[colorSel].c,pts:[]};
+      trazoActivo.pts.push(tip);
+      if(trazoActivo.pts.length>500) trazoActivo.pts.shift();
+    }
+    ctx.beginPath();ctx.arc(tip.x,tip.y,12,0,7);
+    ctx.fillStyle=dibujando?PALETA[colorSel].c:'rgba(255,255,255,.85)';ctx.fill();
+    ctx.lineWidth=3;ctx.strokeStyle='#3A2E55';ctx.stroke();
+  } else fistT=0;
+  if(!dibujando && trazoActivo){ trazos.push(trazoActivo); trazoActivo=null; if(trazos.length>50) trazos.shift(); }
+}
+
+/* ============================================================
+   FÁBRICA: juego de "toca el objetivo" (figuras y animales)
+   ============================================================ */
+function pintaForma(f,now){
+  const x=f.x*canvas.width,y=f.y*canvas.height;
+  const r=f.r*Math.min(canvas.width,canvas.height)*(1+0.05*Math.sin(now/320+f.sem));
+  if(f.emoji){ pintaEmoji(f.emoji,x,y,r*2.4); return {x,y,r:r*1.15}; }
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle=f.col.c;ctx.strokeStyle='#fff';ctx.lineWidth=5;
+  ctx.shadowColor='rgba(0,0,0,.3)';ctx.shadowBlur=10;
+  ctx.beginPath();
+  if(f.t==='círculo') ctx.arc(0,0,r,0,7);
+  else if(f.t==='cuadrado') ctx.rect(-r*.85,-r*.85,r*1.7,r*1.7);
+  else if(f.t==='triángulo'){ctx.moveTo(0,-r);ctx.lineTo(r*.95,r*.75);ctx.lineTo(-r*.95,r*.75);ctx.closePath();}
+  else if(f.t==='estrella'){for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}ctx.closePath();}
+  else{ const s=r/14; ctx.translate(0,-8*s);
+    ctx.moveTo(0,5*s);ctx.bezierCurveTo(0,-2*s,-14*s,-2*s,-14*s,5*s);
+    ctx.bezierCurveTo(-14*s,12*s,0,16*s,0,22*s);
+    ctx.bezierCurveTo(0,16*s,14*s,12*s,14*s,5*s);
+    ctx.bezierCurveTo(14*s,-2*s,0,-2*s,0,5*s);}
+  ctx.fill();ctx.stroke();ctx.restore();
+  return {x,y,r:r*1.1};
+}
+function tipsDeManos(r){
+  const tips=[];
+  if(r.landmarks) for(const lm of r.landmarks) tips.push({x:MX(lm[8].x),y:MY(lm[8].y)});
+  for(const tip of tips){
+    ctx.beginPath();ctx.arc(tip.x,tip.y,12,0,7);
+    ctx.fillStyle='rgba(255,255,255,.9)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#3A2E55';ctx.stroke();
+  }
+  return tips;
+}
+let objetivo={items:[],target:0,wrongT:0,lockT:0,aciertos:0};
+function nuevaRonda(genItems,fraseTarget){
+  objetivo.items=genItems();           /* 3 items: índice 0 = objetivo */
+  objetivo.target=0; objetivo.wrongT=0; objetivo.lockT=performance.now();
+  /* posiciones en 3 carriles barajados */
+  const xs=[0.25,0.5,0.75].sort(()=>Math.random()-.5);
+  objetivo.items.forEach((it,i)=>{
+    it.x=xs[i]; it.y=0.3+Math.random()*0.3;
+    it.vx=(Math.random()-.5)*0.0012; it.vy=(Math.random()-.5)*0.0012;
+    it.r=0.1; it.sem=Math.random()*10;
+  });
+  habla(fraseTarget(objetivo.items[0]));
+}
+function juegoObjetivo(now,fraseTarget,fraseAcierto,fraseError,genItems){
+  const r=recoG.recognizeForVideo(video,now);
+  const cajas=[];
+  for(const it of objetivo.items){
+    it.x+=it.vx; it.y+=it.vy;
+    if(it.x<0.14||it.x>0.86)it.vx*=-1; if(it.y<0.18||it.y>0.72)it.vy*=-1;
+    cajas.push(pintaForma(it,now));
+  }
+  if(now-objetivo.lockT<700) return;     /* pausa breve entre rondas */
+  const tips=tipsDeManos(r);
+  for(const tip of tips){
+    for(let i=0;i<objetivo.items.length;i++){
+      const c=cajas[i];
+      if(Math.hypot(tip.x-c.x,tip.y-c.y)<c.r){
+        if(i===objetivo.target){
+          const it=objetivo.items[i];
+          setStars(stars+1); objetivo.aciertos++;
+          sndFanfa(); lanzaConfeti(c.x,c.y,30);
+          grita('✅ ¡SÍ!');
+          habla(fraseAcierto(it));
+          if(objetivo.aciertos%3===0) animo();
+          nuevaRonda(genItems,fraseTarget);
+        } else if(now-objetivo.wrongT>1800){
+          objetivo.wrongT=now; sndBoop();
+          habla(fraseError(objetivo.items[i],objetivo.items[0]));
+        }
+        return;
+      }
+    }
+  }
+}
+
+/* ---------- JUEGO 2: TOCA LA FIGURA (modo objetivo) ---------- */
+const FORMAS=[{t:'círculo',g:'m'},{t:'cuadrado',g:'m'},{t:'triángulo',g:'m'},{t:'estrella',g:'f'},{t:'corazón',g:'m'}];
+const FCOLS=[{c:'#E63946',m:'rojo',f:'roja'},{c:'#FFC93C',m:'amarillo',f:'amarilla'},{c:'#58CC6D',m:'verde',f:'verde'},{c:'#45A6FF',m:'azul',f:'azul'},{c:'#9B5DE5',m:'morado',f:'morada'}];
+const nomFig=it=>it.t+' '+(it.g==='f'?it.col.f:it.col.m);
+const artFig=it=>(it.g==='f'?'la ':'el ')+nomFig(it);
+function genFiguras(){
+  const usados=new Set(), items=[];
+  while(items.length<3){
+    const F=FORMAS[Math.floor(Math.random()*FORMAS.length)];
+    const C=FCOLS[Math.floor(Math.random()*FCOLS.length)];
+    const k=F.t+C.m;
+    if(usados.has(k)) continue;
+    usados.add(k); items.push({t:F.t,g:F.g,col:C});
+  }
+  return items;
+}
+const figTarget=it=>'¡Toca '+artFig(it)+'!';
+const figOk=it=>'¡Sí! ¡'+nomFig(it).charAt(0).toUpperCase()+nomFig(it).slice(1)+'!';
+const figNo=(mal,bien)=>'Ese es '+artFig(mal)+'. ¡Busca '+artFig(bien)+'!';
+const juegoFiguras=now=>juegoObjetivo(now,figTarget,figOk,figNo,genFiguras);
+
+/* ---------- JUEGO 3: MUNDO ANIMAL (entornos) ---------- */
+const ENTORNOS={
+  selva:{label:'Selva',e:'🌴',col:'#1E7F4F',deco:['🌴','🦋','🍃'],animales:[
+    {emoji:'🦁',n:'el león',s:'¡Roarrr! ¡El león ruge muy fuerte!'},
+    {emoji:'🐵',n:'el mono',s:'¡U u, a a! ¡El mono salta feliz!'},
+    {emoji:'🐘',n:'el elefante',s:'¡Prrrrr! ¡El elefante saluda con su trompa!'},
+    {emoji:'🐍',n:'la serpiente',s:'¡Sssssss! Dice la serpiente.'},
+    {emoji:'🦜',n:'el loro',s:'¡Hola, hola! ¡El loro sabe hablar!'}]},
+  granja:{label:'Granja',e:'🚜',col:'#B07A3F',deco:['🌾','🌻','🏡'],animales:[
+    {emoji:'🐄',n:'la vaca',s:'¡Muuu, muuu! Dice la vaca.'},
+    {emoji:'🐖',n:'el cerdo',s:'¡Oinc, oinc! ¡El cerdito juega en el barro!'},
+    {emoji:'🐔',n:'la gallina',s:'¡Coc, coc, coc! ¡La gallina pone huevos!'},
+    {emoji:'🐑',n:'la oveja',s:'¡Beee, beee! La oveja es suavecita.'},
+    {emoji:'🐴',n:'el caballo',s:'¡Hiiii! ¡El caballo corre rápido!'}]},
+  mar:{label:'Mar',e:'🌊',col:'#1565C0',deco:['🫧','🐚','⛵'],animales:[
+    {emoji:'🐟',n:'el pez',s:'¡Glub, glub! El pez nada en el agua.'},
+    {emoji:'🐙',n:'el pulpo',s:'¡El pulpo tiene ocho brazos! ¡Splash!'},
+    {emoji:'🦈',n:'el tiburón',s:'¡Ñam ñam! ¡Cuidado con el tiburón!'},
+    {emoji:'🐬',n:'el delfín',s:'¡Iii, iii! ¡El delfín salta olas!'},
+    {emoji:'🦀',n:'el cangrejo',s:'¡Clic, clac! El cangrejo camina de lado.'}]}
+};
+let envSel=null, decoT=0;
+function genAnimales(){
+  const pool=[...ENTORNOS[envSel].animales].sort(()=>Math.random()-.5);
+  return pool.slice(0,3).map(a=>({emoji:a.emoji,n:a.n,s:a.s}));
+}
+const aniTarget=it=>'¡Toca '+it.n+'!';
+const aniOk=it=>it.s;
+const aniNo=(mal,bien)=>'Ese es '+mal.n+'. ¡Busca '+bien.n+'!';
+function juegoAnimales(now){
+  /* decoración del entorno flotando */
+  const E=ENTORNOS[envSel]; decoT+=0.012;
+  E.deco.forEach((d,i)=>{
+    const x=canvas.width*(0.12+0.38*i)+Math.sin(decoT+i*2)*14;
+    pintaEmoji(d,x,canvas.height*0.09,canvas.height*0.1);
+  });
+  ctx.fillStyle=E.col; ctx.globalAlpha=.25;
+  ctx.fillRect(0,canvas.height*0.93,canvas.width,canvas.height*0.07);
+  ctx.globalAlpha=1;
+  juegoObjetivo(now,aniTarget,aniOk,aniNo,genAnimales);
+}
+/* ---------- JUEGO 4: CARITA DE ANIMAL (FaceLandmarker) ---------- */
+const CARAS={
+  gato:{e:'🐱',n:'gato',s:'¡Miauuu! ¡Miau miau!'},
+  perro:{e:'🐶',n:'perro',s:'¡Guau, guau, guau!'},
+  leon:{e:'🦁',n:'león',s:'¡ROARRR!'},
+  conejo:{e:'🐰',n:'conejo',s:'¡Boing, boing! ¡El conejito salta!'}
+};
+let caraSel='gato', lastRugido=0;
+function juegoCarita(now){
+  const r=recoF.detectForVideo(video,now);
+  if(!r.faceLandmarks||!r.faceLandmarks.length){
+    ctx.font='700 '+Math.round(canvas.height*.05)+'px Fredoka,sans-serif';
+    ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,.9)';
+    ctx.fillText('Acércate al espejo 🙂',canvas.width/2,canvas.height*.5);
+    return;
+  }
+  const f=r.faceLandmarks[0];
+  const P=i=>({x:MX(f[i].x),y:MY(f[i].y)});
+  const top=P(10),chin=P(152),L=P(234),R=P(454),nose=P(4);
+  const w=Math.hypot(R.x-L.x,R.y-L.y);
+  const cx=(L.x+R.x)/2, cy=(top.y+chin.y)/2;
+  ctx.lineWidth=4;
+  if(caraSel==='leon'){
+    /* melena */
+    for(let i=0;i<14;i++){
+      const a=i/14*Math.PI*2;
+      const mx=cx+Math.cos(a)*w*0.72, my=cy+Math.sin(a)*(chin.y-top.y)*0.68;
+      ctx.beginPath();ctx.arc(mx,my,w*0.17,0,7);
+      ctx.fillStyle=i%2?'#E8890C':'#C96A06';ctx.fill();
+    }
+  }
+  if(caraSel==='gato'||caraSel==='leon'){
+    /* orejas triangulares */
+    const col=caraSel==='gato'?'#8d6e63':'#E8890C';
+    [-1,1].forEach(s=>{
+      const ex=top.x+s*w*0.38, ey=top.y-w*0.02, t=w*0.3;
+      ctx.beginPath();ctx.moveTo(ex-t/2,ey);ctx.lineTo(ex+t/2,ey);ctx.lineTo(ex,ey-t);ctx.closePath();
+      ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();
+      ctx.beginPath();ctx.moveTo(ex-t/4,ey-t*0.12);ctx.lineTo(ex+t/4,ey-t*0.12);ctx.lineTo(ex,ey-t*0.62);ctx.closePath();
+      ctx.fillStyle='#FF9DB0';ctx.fill();
+    });
+  }
+  if(caraSel==='perro'){
+    /* orejas caídas */
+    [-1,1].forEach(s=>{
+      ctx.beginPath();ctx.ellipse(top.x+s*w*0.52,top.y+w*0.3,w*0.16,w*0.36,s*0.25,0,7);
+      ctx.fillStyle='#795548';ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();
+    });
+  }
+  if(caraSel==='conejo'){
+    /* orejas largas */
+    [-1,1].forEach(s=>{
+      ctx.beginPath();ctx.ellipse(top.x+s*w*0.24,top.y-w*0.5,w*0.13,w*0.5,s*0.12,0,7);
+      ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#FFB3C1';ctx.stroke();
+      ctx.beginPath();ctx.ellipse(top.x+s*w*0.24,top.y-w*0.46,w*0.06,w*0.34,s*0.12,0,7);
+      ctx.fillStyle='#FF9DB0';ctx.fill();
+    });
+    /* dientes */
+    ctx.fillStyle='#fff';ctx.strokeStyle='#ddd';
+    ctx.fillRect(nose.x-w*0.07,nose.y+w*0.16,w*0.065,w*0.11);
+    ctx.fillRect(nose.x+w*0.005,nose.y+w*0.16,w*0.065,w*0.11);
+  }
+  /* nariz */
+  ctx.beginPath();
+  if(caraSel==='perro') ctx.ellipse(nose.x,nose.y,w*0.09,w*0.065,0,0,7);
+  else{ const t=w*0.085; ctx.moveTo(nose.x-t,nose.y-t*0.5);ctx.lineTo(nose.x+t,nose.y-t*0.5);ctx.lineTo(nose.x,nose.y+t*0.7);ctx.closePath(); }
+  ctx.fillStyle=caraSel==='perro'?'#3A2E55':'#FF6B8A';ctx.fill();
+  /* bigotes */
+  if(caraSel!=='conejo'||true){
+    ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=3.5;ctx.lineCap='round';
+    [-1,1].forEach(s=>{ for(let i=-1;i<=1;i++){
+      ctx.beginPath();
+      ctx.moveTo(nose.x+s*w*0.14,nose.y+i*w*0.045);
+      ctx.lineTo(nose.x+s*w*0.5,nose.y+i*w*0.1);
+      ctx.stroke();
+    }});
+  }
+  /* abrir la boca = sonido del animal */
+  const bs=r.faceBlendshapes&&r.faceBlendshapes[0];
+  if(bs){
+    const jaw=bs.categories.find(c=>c.categoryName==='jawOpen');
+    if(jaw&&jaw.score>0.5&&now-lastRugido>2200){
+      lastRugido=now; sndPop();
+      habla(CARAS[caraSel].s);
+      lanzaConfeti(nose.x,nose.y-w*0.5,14);
+    }
+  }
+}
+
+/* ---------- JUEGO 5: BAILA CONMIGO (ritmo + poses + pasos) ---------- */
+const POSES=[
+  {n:'¡Manos arriba! 🙌',v:p=>p[15].y<p[0].y&&p[16].y<p[0].y},
+  {n:'¡Brazos de avión! ✈️',v:p=>Math.abs(p[15].y-p[11].y)<.14&&Math.abs(p[16].y-p[12].y)<.14&&Math.abs(p[15].x-p[11].x)>.12&&Math.abs(p[16].x-p[12].x)>.12},
+  {n:'¡Toca tu cabeza! 🙆',v:p=>dist(p[15],p[0])<.18||dist(p[16],p[0])<.18},
+  {n:'¡Una mano arriba! 🖐️',v:p=>(p[15].y<p[0].y)!==(p[16].y<p[0].y)},
+  {n:'¡Agáchate como rana! 🐸',v:p=>p[0].y>0.6},
+  {n:'¡Manos en la cintura! 💁',v:p=>dist(p[15],p[23])<.16&&dist(p[16],p[24])<.16},
+  {n:'¡Pose de fuerza! 💪',v:p=>p[15].y<p[13].y&&p[16].y<p[14].y&&p[13].y<p[11].y+.06&&p[14].y<p[12].y+.06},
+  {n:'¡Toca tus rodillas! 🦵',v:p=>dist(p[15],p[25])<.18&&dist(p[16],p[26])<.18},
+];
+let baileModo='poses', poseIdx=0, poseHold=0, ronda=0, poseOk=false;
+function nuevaPose(){
+  poseIdx=Math.floor(Math.random()*POSES.length); poseHold=0; poseOk=false;
+  habla(POSES[poseIdx].n);
+}
+/* pasos básicos */
+const PASOS=[
+  {n:'¡Marcha levantando rodillas! 🥁',meta:4},
+  {n:'¡Salta tres veces! 🦘',meta:3},
+  {n:'¡Muévete de lado a lado! ↔️',meta:4},
+];
+let pasoIdx=0, pasoCount=0, pasoEstado={}, baseHipY=null, baseHipX=null, pasoRondas=0;
+function nuevoPaso(){
+  pasoIdx=Math.floor(Math.random()*PASOS.length);
+  pasoCount=0; pasoEstado={}; baseHipY=null; baseHipX=null;
+  habla(PASOS[pasoIdx].n);
+}
+function detectaPaso(p){
+  const hipY=(p[23].y+p[24].y)/2, hipX=(p[23].x+p[24].x)/2;
+  if(baseHipY===null){baseHipY=hipY;baseHipX=hipX;}
+  if(pasoIdx===1){ /* saltar */
+    if(!pasoEstado.aire && baseHipY-hipY>0.055){ pasoEstado.aire=true; }
+    if(pasoEstado.aire && baseHipY-hipY<0.02){ pasoEstado.aire=false; pasoCount++; sndTic(); }
+    baseHipY=baseHipY*0.995+hipY*0.005;
+  } else if(pasoIdx===0){ /* marchar: rodillas suben alternadas */
+    const upL=p[25].y<hipY+0.13, upR=p[26].y<hipY+0.13;
+    if(upL&&pasoEstado.ult!=='L'){pasoEstado.ult='L';pasoCount++;sndTic();}
+    if(upR&&pasoEstado.ult!=='R'){pasoEstado.ult='R';pasoCount++;sndTic();}
+  } else { /* lado a lado */
+    const d=hipX-baseHipX;
+    if(d>0.06&&pasoEstado.lado!=='R'){pasoEstado.lado='R';pasoCount++;sndTic();}
+    if(d<-0.06&&pasoEstado.lado!=='L'){pasoEstado.lado='L';pasoCount++;sndTic();}
+  }
+  return pasoCount>=PASOS[pasoIdx].meta;
+}
+function juegoBaile(now){
+  const r=recoP.detectForVideo(video,now);
+  if(!(r.landmarks&&r.landmarks.length)) return;
+  const p=r.landmarks[0];
+  [0,11,12,13,14,15,16,23,24,25,26].forEach(i=>{
+    ctx.beginPath();ctx.arc(MX(p[i].x),MY(p[i].y),8,0,7);
+    ctx.fillStyle='rgba(255,201,60,.9)';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  });
+  if(baileModo==='poses'){
+    if(!poseOk && POSES[poseIdx].v(p)){
+      poseHold+=16;
+      ctx.fillStyle='rgba(255,255,255,.4)';ctx.fillRect(canvas.width*.2,canvas.height*.05,canvas.width*.6,18);
+      ctx.fillStyle='#58CC6D';ctx.fillRect(canvas.width*.2,canvas.height*.05,canvas.width*.6*Math.min(1,poseHold/800),18);
+      if(poseHold>800){
+        poseOk=true;ronda++;setStars(stars+1);sndFanfa();
+        lanzaConfeti(canvas.width/2,canvas.height/3,36);
+        if(ronda>=8){grita('¡ERES UNA ESTRELLA! 🌟',false,2600);habla('¡Lo lograste, '+N()+'! ¡Eres una estrella del baile!');ronda=0;setTimeout(nuevaPose,3000);}
+        else{grita('¡GENIAL! ✅');animoSiToca();setTimeout(nuevaPose,1300);}
+      }
+    } else if(!poseOk) poseHold=Math.max(0,poseHold-30);
+  } else {
+    /* PASOS BÁSICOS */
+    ctx.font='700 '+Math.round(canvas.height*.085)+'px Fredoka,sans-serif';
+    ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(58,46,85,.6)';ctx.lineWidth=6;
+    const cTxt=pasoCount+' / '+PASOS[pasoIdx].meta;
+    ctx.strokeText(cTxt,canvas.width/2,canvas.height*.13);
+    ctx.fillText(cTxt,canvas.width/2,canvas.height*.13);
+    if(detectaPaso(p)){
+      pasoRondas++;setStars(stars+1);sndFanfa();
+      lanzaConfeti(canvas.width/2,canvas.height/2,36);
+      grita('¡LO HICISTE! ✅');
+      if(pasoRondas%3===0) animo();
+      setTimeout(nuevoPaso,1400); pasoCount=-999; /* evita doble disparo */
+    }
+  }
+}
+function animoSiToca(){ if(ronda%3===0) animo(); }
+
+/* ---------- JUEGO 6: BÚSQUEDA DEL TESORO (más objetos + voz "otro" + cronómetro) ---------- */
+const TESOROS=[
+  {k:'cup',n:'una taza',e:'☕'},{k:'bottle',n:'una botella',e:'🧴'},
+  {k:'book',n:'un libro',e:'📖'},{k:'spoon',n:'una cuchara',e:'🥄'},
+  {k:'banana',n:'un banano',e:'🍌'},{k:'apple',n:'una manzana',e:'🍎'},
+  {k:'orange',n:'una naranja',e:'🍊'},{k:'teddy bear',n:'un oso de peluche',e:'🧸'},
+  {k:'cell phone',n:'un celular',e:'📱'},{k:'sports ball',n:'una pelota',e:'⚽'},
+  {k:'clock',n:'un reloj',e:'⏰'},{k:'toothbrush',n:'un cepillo de dientes',e:'🪥'},
+  {k:'backpack',n:'una mochila',e:'🎒'},{k:'bowl',n:'un tazón',e:'🥣'},
+  {k:'chair',n:'una silla',e:'🪑'},{k:'potted plant',n:'una planta',e:'🪴'},
+  {k:'tv',n:'un televisor',e:'📺'}
+];
+let tesoro=null,hits=0,enCelebra=false,tesoroModo='tranquilo',tIni=0;
+function nuevoTesoro(){
+  let t; do{ t=TESOROS[Math.floor(Math.random()*TESOROS.length)]; }while(tesoro&&t.k===tesoro.k);
+  tesoro=t;hits=0;enCelebra=false;tIni=performance.now();
+  habla('¡Busca '+t.n+', '+N()+'! '+t.e+(tesoroModo==='reloj'?' ¡Tienes 30 segundos!':''));
+}
+function juegoTesoro(now){
+  if(!tesoro||enCelebra) return;
+  const r=recoO.detectForVideo(video,now);
+  let visto=null;
+  for(const d of (r.detections||[])){
+    const cat=d.categories[0];
+    if(cat.categoryName===tesoro.k&&cat.score>0.42){visto=d;break;}
+  }
+  ctx.font='700 '+Math.round(canvas.height*.065)+'px Fredoka,sans-serif';
+  ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,.95)';
+  ctx.strokeStyle='rgba(58,46,85,.6)';ctx.lineWidth=6;
+  const txt=tesoro.e+' Busca '+tesoro.n;
+  ctx.strokeText(txt,canvas.width/2,canvas.height*.1);
+  ctx.fillText(txt,canvas.width/2,canvas.height*.1);
+  let restante=999;
+  if(tesoroModo==='reloj'){
+    restante=Math.max(0,30-(now-tIni)/1000);
+    ctx.font='700 '+Math.round(canvas.height*.09)+'px Fredoka,sans-serif';
+    ctx.fillStyle=restante<10?'#FF5E78':'#fff';
+    ctx.strokeText(Math.ceil(restante)+'s',canvas.width*.88,canvas.height*.22);
+    ctx.fillText(Math.ceil(restante)+'s',canvas.width*.88,canvas.height*.22);
+    if(restante<=0){
+      enCelebra=true;sndBoop();consuelo();
+      setTimeout(nuevoTesoro,2600);return;
+    }
+  }
+  if(visto){
+    hits++;
+    const b=visto.boundingBox;
+    const x=canvas.width-(b.originX+b.width), y=b.originY;
+    ctx.lineWidth=8;ctx.strokeStyle='#58CC6D';
+    ctx.strokeRect(x,y,b.width,b.height);
+    if(hits>=4){
+      enCelebra=true;
+      let premio=1;
+      if(tesoroModo==='reloj') premio=restante>=20?3:(restante>=10?2:1);
+      setStars(stars+premio);sndFanfa();
+      lanzaConfeti(x+b.width/2,y+b.height/2,40);
+      grita('✅ ¡SÍ! ¡Es '+tesoro.n+'!'+(premio>1?' +'+premio+'⭐':''),false,2200);
+      habla('¡Sí señor! ¡Encontraste '+tesoro.n+', '+N()+'!'+(premio===3?' ¡Y súper rápido! ¡Tres estrellas!':''));
+      setTimeout(nuevoTesoro,3000);
+    }
+  } else hits=Math.max(0,hits-1);
+}
+
+/* ---------- JUEGO 7: QUIZ DE GESTOS (frases completas) ---------- */
+const QUIZ=[
+  {q:'¿Los peces viven en el agua?',a:true},
+  {q:'¿El sol sale de noche?',a:false},
+  {q:'¿Las fresas son rojas?',a:true},
+  {q:'¿Los gatos dicen guau guau?',a:false},
+  {q:'¿Los pájaros pueden volar?',a:true},
+  {q:'¿El hielo es caliente?',a:false},
+  {q:'¿Las jirafas tienen el cuello largo?',a:true},
+  {q:'¿Los carros vuelan por el cielo?',a:false},
+  {q:'¿Las abejas hacen miel?',a:true},
+  {q:'¿La luna sale de día?',a:false},
+];
+let qIdx=0,qHold=0,qGesto='',qLock=false,qSuelto=true;
+function preguntar(){
+  qHold=0;qGesto='';qLock=false;qSuelto=false;
+  habla(QUIZ[qIdx].q);
+}
+function juegoQuiz(now){
+  ctx.font='700 '+Math.round(canvas.height*.058)+'px Fredoka,sans-serif';
+  ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(58,46,85,.65)';ctx.lineWidth=6;
+  ctx.strokeText(QUIZ[qIdx].q,canvas.width/2,canvas.height*.12);
+  ctx.fillText(QUIZ[qIdx].q,canvas.width/2,canvas.height*.12);
+  ctx.font=Math.round(canvas.height*.09)+'px sans-serif';
+  ctx.fillText('👍 SÍ      👎 NO',canvas.width/2,canvas.height*.92);
+  if(qLock) return;
+  const r=recoG.recognizeForVideo(video,now);
+  let g='';
+  if(r.gestures&&r.gestures.length) g=r.gestures[0][0].categoryName;
+  if(g!=='Thumb_Up'&&g!=='Thumb_Down'){ qSuelto=true; qGesto=''; qHold=Math.max(0,qHold-30); return; }
+  if(!qSuelto) return;  /* exige soltar el pulgar entre preguntas */
+  if(g===qGesto) qHold+=16; else {qGesto=g;qHold=0;}
+  ctx.fillStyle='rgba(255,255,255,.4)';ctx.fillRect(canvas.width*.25,canvas.height*.2,canvas.width*.5,16);
+  ctx.fillStyle='#45A6FF';ctx.fillRect(canvas.width*.25,canvas.height*.2,canvas.width*.5*Math.min(1,qHold/750),16);
+  if(qHold>750){
+    qLock=true;
+    const resp=(g==='Thumb_Up');
+    const ok=resp===QUIZ[qIdx].a;
+    if(ok){setStars(stars+1);sndFanfa();grita('¡MUY BIEN! ✅');habla('¡Muy bien, '+N()+'! ¡Correcto!');lanzaConfeti(canvas.width/2,canvas.height/2,30);}
+    else{sndBoop();grita('Casi... 💭',true);habla('Casi, '+N()+'. La respuesta era '+(QUIZ[qIdx].a?'sí':'no')+'.');}
+    qIdx=(qIdx+1)%QUIZ.length;
+    setTimeout(preguntar,800);   /* la cola de voz termina las frases antes de leer la siguiente */
+  }
+}
+
+/* ============================================================
+   MÓDULO 8: TORNEO DE OFICINA 🏆
+   ============================================================ */
+const OBJ_TORNEO=[
+  {m:'det',k:'cell phone',n:'un celular',e:'📱'},
+  {m:'det',k:'laptop',n:'un portátil',e:'💻'},
+  {m:'det',k:'keyboard',n:'un teclado',e:'⌨️'},
+  {m:'det',k:'mouse',n:'un mouse',e:'🖱️'},
+  {m:'det',k:'tv',n:'un monitor',e:'🖥️'},
+  {m:'det',k:'remote',n:'un control remoto',e:'🎛️'},
+  {m:'det',k:'book',n:'un libro',e:'📖'},
+  {m:'det',k:'cup',n:'una taza',e:'☕'},
+  {m:'det',k:'scissors',n:'unas tijeras',e:'✂️'},
+  {m:'det',k:'chair',n:'una silla',e:'🪑'},
+  {m:'det',k:'backpack',n:'una mochila',e:'🎒'},
+  {m:'det',k:'handbag',n:'un bolso',e:'👜'},
+  {m:'det',k:'umbrella',n:'un paraguas',e:'☂️'},
+  {m:'det',k:'spoon',n:'una cuchara',e:'🥄'},
+  {m:'det',k:'bowl',n:'un tazón',e:'🥣'},
+  {m:'det',k:'couch',n:'un sofá',e:'🛋️'},
+  {m:'det',k:'person',n:'a un compañero (¡dos personas en cámara!)',e:'🧍',f:'¡Trae a un compañero! ¡Deben verse dos personas en la cámara!'},
+  {m:'clf',kws:['sunglass','spectacle','glasses'],n:'unas gafas',e:'🕶️'},
+  {m:'clf',kws:['shoe','loafer','sandal','clog','boot','sneaker'],n:'un zapato',e:'👟'},
+  {m:'clf',kws:['toilet tissue','toilet paper','paper towel'],n:'un rollo de papel higiénico',e:'🧻'},
+  {m:'clf',kws:['ruler'],n:'una regla',e:'📏'},
+  {m:'clf',kws:['carton','crate','packet'],n:'una caja de cartón',e:'📦'},
+  {m:'clf',kws:['watch','clock'],n:'un reloj de pulsera',e:'⌚'}
+];
+const RETOS={
+  A:[0,7,2,6,18,3,17,9,19,16],
+  B:[1,10,13,4,20,7,18,5,21,16],
+  C:[2,11,14,6,17,8,0,19,22,16]
+};
+let T={seq:[],reto:'',r:0,pts:0,racha:0,fase:'palma',tFin:0,hitsT:0,palmaT:0,ultTic:99};
+
+function pintaTextoMulti(txt,y,size){
+  ctx.font='700 '+size+'px Fredoka,sans-serif';
+  ctx.textAlign='center';
+  const maxW=canvas.width*0.92, palabras=txt.split(' '), lineas=[];
+  let lin='';
+  for(const p of palabras){
+    const t=lin?lin+' '+p:p;
+    if(ctx.measureText(t).width>maxW&&lin){lineas.push(lin);lin=p;}else lin=t;
+  }
+  if(lin) lineas.push(lin);
+  lineas.forEach((l,i)=>{
+    ctx.strokeStyle='rgba(58,46,85,.65)';ctx.lineWidth=6;ctx.strokeText(l,canvas.width/2,y+i*size*1.15);
+    ctx.fillStyle='#fff';ctx.fillText(l,canvas.width/2,y+i*size*1.15);
+  });
+  return lineas.length;
+}
+function esperaPalma(now,msg,cb){
+  pintaTextoMulti(msg,canvas.height*0.5,Math.round(canvas.height*0.055));
+  const r=recoG.recognizeForVideo(video,now);
+  let abierta=false,c=null;
+  if(r.landmarks&&r.landmarks.length){
+    const g=r.gestures.length?r.gestures[0][0].categoryName:'';
+    if(g==='Open_Palm'){abierta=true;const lm=r.landmarks[0];c={x:MX(lm[9].x),y:MY(lm[9].y)};}
+  }
+  if(abierta){
+    T.palmaT+=16;
+    if(c){ctx.beginPath();ctx.arc(c.x,c.y,40,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,T.palmaT/500));
+      ctx.lineWidth=10;ctx.strokeStyle='#58CC6D';ctx.stroke();}
+    if(T.palmaT>500){T.palmaT=0;sndPop();cb();}
+  } else T.palmaT=Math.max(0,T.palmaT-30);
+}
+function hudTorneo(){
+  ctx.font='700 '+Math.round(canvas.height*.05)+'px Fredoka,sans-serif';
+  ctx.textAlign='left';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(58,46,85,.6)';ctx.lineWidth=5;
+  const t1=T.pts+' pts'; ctx.strokeText(t1,14,canvas.height*.08); ctx.fillText(t1,14,canvas.height*.08);
+  ctx.textAlign='right';
+  const t2='Ronda '+Math.min(T.r+1,10)+'/10'+(T.racha>=3?'  🔥x'+T.racha:'');
+  ctx.strokeText(t2,canvas.width-14,canvas.height*.08); ctx.fillText(t2,canvas.width-14,canvas.height*.08);
+}
+function revelaObjeto(){
+  const o=OBJ_TORNEO[T.seq[T.r]];
+  T.fase='busca'; T.hitsT=0; T.ultTic=99; T.tFin=performance.now()+11000;
+  habla(o.f||('¡Busca '+o.n+'! ¡Diez segundos!'),true);
+}
+function siguienteRonda(){
+  T.r++;
+  if(T.r>=T.seq.length){ finJuego('🏆 Torneo de Oficina — Reto '+T.reto,T.pts,'mc_rank_torneo',()=>iniciaTorneo()); return; }
+  T.fase='palma'; T.palmaT=0;
+}
+function juegoTorneo(now){
+  hudTorneo();
+  if(T.fase==='palma'){
+    esperaPalma(now,'✋ ¡Abre la mano frente a la cámara para tu objeto!',revelaObjeto);
+    return;
+  }
+  if(T.fase!=='busca') return;
+  const o=OBJ_TORNEO[T.seq[T.r]];
+  const rest=Math.max(0,(T.tFin-now)/1000);
+  /* objeto pedido */
+  pintaEmoji(o.e,canvas.width/2,canvas.height*.2,canvas.height*.13);
+  pintaTextoMulti('Busca '+o.n,canvas.height*.33,Math.round(canvas.height*.055));
+  /* cuenta regresiva */
+  const seg=Math.ceil(rest);
+  ctx.font='700 '+Math.round(canvas.height*.17)+'px Fredoka,sans-serif';
+  ctx.textAlign='center';ctx.lineWidth=8;ctx.strokeStyle='rgba(58,46,85,.7)';
+  ctx.fillStyle=seg<=3?'#FF5E78':'#fff';
+  ctx.strokeText(seg,canvas.width/2,canvas.height*.62);
+  ctx.fillText(seg,canvas.width/2,canvas.height*.62);
+  if(seg<=3&&seg<T.ultTic){T.ultTic=seg;sndTic();}
+  if(rest<=0){
+    sndBoop();T.racha=0;grita('⏰ ¡Tiempo!',true);
+    habla('¡Se acabó el tiempo! Era '+o.n+'.');
+    siguienteRonda();return;
+  }
+  /* validación con doble cerebro */
+  let visto=false,box=null;
+  if(o.m==='det'){
+    const rd=recoO.detectForVideo(video,now);
+    if(o.k==='person'){
+      const ps=(rd.detections||[]).filter(d=>d.categories[0].categoryName==='person'&&d.categories[0].score>0.5);
+      if(ps.length>=2){visto=true;box=ps[1].boundingBox;}
+    } else {
+      for(const d of (rd.detections||[])){
+        const c=d.categories[0];
+        if(c.categoryName===o.k&&c.score>0.42){visto=true;box=d.boundingBox;break;}
+      }
+    }
+  } else {
+    const rc=recoC.classifyForVideo(video,now);
+    const cats=(rc.classifications&&rc.classifications[0])?rc.classifications[0].categories:[];
+    for(const c of cats){
+      const nom=(c.categoryName||'').toLowerCase();
+      if(c.score>0.22&&o.kws.some(k=>nom.includes(k))){visto=true;break;}
+    }
+  }
+  if(box){
+    const x=canvas.width-(box.originX+box.width);
+    ctx.lineWidth=8;ctx.strokeStyle='#58CC6D';
+    ctx.strokeRect(x,box.originY,box.width,box.height);
+  }
+  if(visto) T.hitsT++; else T.hitsT=Math.max(0,T.hitsT-1);
+  if(T.hitsT>=3){
+    T.racha++;
+    let pts=Math.ceil(rest)*10;
+    if(T.racha>=3) pts+=25;
+    T.pts+=pts;
+    sndFanfa();lanzaConfeti(canvas.width/2,canvas.height/2,36);
+    grita('✅ +'+pts+' pts'+(T.racha>=3?' 🔥':''),false,1700);
+    habla(T.racha>=3?('¡Imparable, '+N()+'! ¡Racha de '+T.racha+'!'):('¡Lo encontraste, '+N()+'!'));
+    siguienteRonda();
+  }
+}
+function iniciaTorneo(){
+  $('resul').style.display='none';
+  const nom=window.prompt('Nombre del jugador:',nombre||'');
+  if(nom&&nom.trim()){nombre=nom.trim().charAt(0).toUpperCase()+nom.trim().slice(1);try{localStorage.setItem('mc_nombre',nombre);}catch(e){}}
+  showPicker('Elige tu reto, '+N()+' (igual en ambos PCs)',[
+    {e:'🅰️',label:'Reto A',col:'#0E9594',cb:()=>arrancaReto('A')},
+    {e:'🅱️',label:'Reto B',col:'#FF9F1C',cb:()=>arrancaReto('B')},
+    {e:'🅾️',label:'Reto C',col:'#9B5DE5',cb:()=>arrancaReto('C')}
+  ]);
+}
+function arrancaReto(k){
+  T={seq:RETOS[k],reto:k,r:0,pts:0,racha:0,fase:'palma',tFin:0,hitsT:0,palmaT:0,ultTic:99};
+  setStars(0);
+  habla('¡Torneo de oficina, reto '+k+'! Diez objetos, diez segundos cada uno, '+N()+'. ¡Abre la mano cuando estés listo!',true);
+  loop(juegoTorneo);
+}
+/* ranking + pantalla final compartida */
+function guardaRank(key,nom,p){
+  let a=[];try{a=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){}
+  a.push({n:nom,p:p});a.sort((u,v)=>v.p-u.p);a=a.slice(0,5);
+  try{localStorage.setItem(key,JSON.stringify(a));}catch(e){}
+  return a;
+}
+let revanchaCb=null;
+function finJuego(titulo,pts,rankKey,onRevancha){
+  stopLoop();
+  const rank=guardaRank(rankKey,N(),pts);
+  $('rTit').textContent=titulo;
+  $('rPts').textContent=pts+' pts';
+  $('rRank').innerHTML='🏅 MEJORES:<br>'+rank.map((x,i)=>(i+1)+'. <b>'+x.n+'</b> — '+x.p+' pts').join('<br>');
+  revanchaCb=onRevancha;
+  $('resul').style.display='flex';
+  sndFanfa();
+  habla('¡Fin del juego, '+N()+'! Hiciste '+pts+' puntos.'+(rank.length&&rank[0].n===N()&&rank[0].p===pts?' ¡Eres el número uno!':''));
+}
+$('rRev').onclick=()=>{sndPop();if(revanchaCb)revanchaCb();};
+$('rMenu').onclick=()=>{$('resul').style.display='none';$('btnBack').click();};
+
+/* ============================================================
+   MÓDULO 9: QUIZ DE CATASTRO 🏛️
+   ============================================================ */
+const QCAT=[
+  {q:'¿El NPN tiene 30 dígitos?',a:true},
+  {q:'¿La matrícula inmobiliaria la administra el IGAC?',a:false},
+  {q:'¿El origen único CTM12 corresponde al EPSG 9377?',a:true},
+  {q:'¿El certificado de tradición lo expide la alcaldía?',a:false},
+  {q:'¿Un englobe une dos o más predios en uno solo?',a:true},
+  {q:'¿El avalúo catastral puede superar el valor comercial?',a:false},
+  {q:'¿La mutación de primera clase es el cambio de propietario?',a:true},
+  {q:'¿El desenglobe une predios vecinos?',a:false},
+  {q:'¿LADM-COL es el modelo de datos del catastro multipropósito?',a:true},
+  {q:'¿El impuesto predial se calcula sobre el avalúo catastral?',a:true},
+  {q:'¿EDIS es el operador catastral de Montería?',a:true},
+  {q:'¿El IGAC es la máxima autoridad catastral del país?',a:true}
+];
+let C={i:0,pts:0,hold:0,g:'',suelto:true,lock:false,fase:'palma'};
+function preguntaCat(){
+  C.fase='preg';C.hold=0;C.g='';C.suelto=false;C.lock=false;
+  habla(QCAT[C.i].q);
+}
+function juegoCatastro(now){
+  ctx.font='700 '+Math.round(canvas.height*.05)+'px Fredoka,sans-serif';
+  ctx.textAlign='left';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(58,46,85,.6)';ctx.lineWidth=5;
+  const t1=C.pts+' pts';ctx.strokeText(t1,14,canvas.height*.08);ctx.fillText(t1,14,canvas.height*.08);
+  ctx.textAlign='right';
+  const t2='Pregunta '+Math.min(C.i+1,QCAT.length)+'/'+QCAT.length;
+  ctx.strokeText(t2,canvas.width-14,canvas.height*.08);ctx.fillText(t2,canvas.width-14,canvas.height*.08);
+  if(C.fase==='palma'){
+    esperaPalma(now,'✋ ¡Abre la mano para la siguiente pregunta!',preguntaCat);
+    return;
+  }
+  pintaTextoMulti(QCAT[C.i].q,canvas.height*.2,Math.round(canvas.height*.052));
+  ctx.font=Math.round(canvas.height*.085)+'px sans-serif';
+  ctx.textAlign='center';ctx.fillStyle='#fff';
+  ctx.fillText('👍 SÍ      👎 NO',canvas.width/2,canvas.height*.92);
+  if(C.lock) return;
+  const r=recoG.recognizeForVideo(video,now);
+  let g='';
+  if(r.gestures&&r.gestures.length) g=r.gestures[0][0].categoryName;
+  if(g!=='Thumb_Up'&&g!=='Thumb_Down'){C.suelto=true;C.g='';C.hold=Math.max(0,C.hold-30);return;}
+  if(!C.suelto) return;
+  if(g===C.g) C.hold+=16; else {C.g=g;C.hold=0;}
+  ctx.fillStyle='rgba(255,255,255,.4)';ctx.fillRect(canvas.width*.25,canvas.height*.45,canvas.width*.5,16);
+  ctx.fillStyle='#45A6FF';ctx.fillRect(canvas.width*.25,canvas.height*.45,canvas.width*.5*Math.min(1,C.hold/750),16);
+  if(C.hold>750){
+    C.lock=true;
+    const ok=(g==='Thumb_Up')===QCAT[C.i].a;
+    if(ok){C.pts+=10;setStars(stars+1);sndFanfa();grita('✅ ¡CORRECTO! +10');lanzaConfeti(canvas.width/2,canvas.height/2,28);habla('¡Correcto, '+N()+'!');}
+    else{sndBoop();grita('❌ Incorrecto',true);habla('Incorrecto. La respuesta era '+(QCAT[C.i].a?'sí':'no')+'.');}
+    C.i++;
+    if(C.i>=QCAT.length){ finJuego('🏛️ Quiz de Catastro',C.pts,'mc_rank_catastro',()=>iniciaCatastro()); }
+    else { C.fase='palma'; T.palmaT=0; }
+  }
+}
+function iniciaCatastro(){
+  $('resul').style.display='none';
+  const nom=window.prompt('Nombre del jugador:',nombre||'');
+  if(nom&&nom.trim()){nombre=nom.trim().charAt(0).toUpperCase()+nom.trim().slice(1);try{localStorage.setItem('mc_nombre',nombre);}catch(e){}}
+  C={i:0,pts:0,hold:0,g:'',suelto:true,lock:false,fase:'palma'};
+  setStars(0); T.palmaT=0;
+  habla('¡Quiz de catastro, '+N()+'! Doce preguntas. Pulgar arriba es sí, pulgar abajo es no. ¡Abre la mano para empezar!',true);
+  loop(juegoCatastro);
+}
+
+/* ================= COMANDOS DE VOZ ================= */
+function vozCmd(t){
+  if(current==='dibujo'){
+    if(/borr|limpia/.test(t)){ limpiarLienzo(); return; }
+    for(let i=0;i<PALETA.length;i++)
+      if(PALETA[i].voz.some(v=>t.includes(v))){ setColor(i,true); return; }
+  }
+  if(current==='tesoro'&&/otro|otra|siguiente|cambia|no tengo/.test(t)){ sndPop(); nuevoTesoro(); }
+}
+
+/* ================= NAVEGACIÓN ================= */
+const TITULOS={dibujo:'🖌️ Dibujo mágico',figuras:'🔷 Toca la figura',animales:'🦁 Mundo animal',carita:'🐱 Carita de animal',baile:'🕺 Baila conmigo',tesoro:'🔎 Búsqueda del tesoro',quiz:'👍 Quiz de gestos',torneo:'🏆 Torneo de Oficina',catastro:'🏛️ Quiz de Catastro'};
+const MODELOS={dibujo:'manos',figuras:'manos',animales:'manos',quiz:'manos',baile:'pose',tesoro:'objetos',carita:'cara',torneo:['objetos','clasif','manos'],catastro:'manos'};
+const SALUDOS={
+  dibujo:'¡Pinta en el aire con tu dedo, NOMBRE! Cierra el puño para borrar.',
+  figuras:'', animales:'',
+  carita:'¡Mírate, NOMBRE! Toca un botón para cambiar de animal y abre la boca para hacer su sonido.',
+  baile:'¡A bailar, NOMBRE! Sigue el ritmo del tambor.',
+  tesoro:'', quiz:'¡Atención, NOMBRE! Responde con el pulgar: arriba es sí, abajo es no.',
+  torneo:'', catastro:''
+};
+function buildSubBar(id){
+  subBar.innerHTML='';
+  const mk=(label,sel,cb)=>{
+    const b=document.createElement('button');
+    b.className='btn'+(sel?' sel':''); b.textContent=label;
+    b.onclick=()=>{ sndPop(); cb(b); };
+    subBar.appendChild(b); return b;
+  };
+  if(id==='carita'){
+    Object.keys(CARAS).forEach(k=>mk(CARAS[k].e+' '+CARAS[k].n,k===caraSel,(b)=>{
+      caraSel=k;
+      [...subBar.children].forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
+      habla('¡Ahora eres un '+CARAS[k].n+'! Abre la boca.');
+    }));
+  }
+  if(id==='baile'){
+    mk('💃 Poses',baileModo==='poses',(b)=>{baileModo='poses';marcaSel(b);ronda=0;nuevaPose();});
+    mk('👟 Pasos básicos',baileModo==='pasos',(b)=>{baileModo='pasos';marcaSel(b);pasoRondas=0;nuevoPaso();});
+  }
+  if(id==='tesoro'){
+    mk('😌 Tranquilo',tesoroModo==='tranquilo',(b)=>{tesoroModo='tranquilo';marcaSel(b);nuevoTesoro();});
+    mk('⏱️ Contrarreloj 30s',tesoroModo==='reloj',(b)=>{tesoroModo='reloj';marcaSel(b);nuevoTesoro();});
+  }
+}
+function marcaSel(b){ [...subBar.children].forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); }
+
+async function abrirJuego(id){
+  audio();
+  loader.style.display='flex'; loaderTxt.textContent='Preparando la magia... ✨';
+  try{
+    await startCamera();
+    for(const t of [].concat(MODELOS[id])) await modelo(t);
+  }catch(e){
+    loader.style.display='none';
+    const msg=(e&&(e.message||e.name||''))+'';
+    const webview=/not allowed by the user agent|not allowed by the platform|current context/i.test(msg);
+    let html;
+    if(webview){
+      html='📷 La cámara está bloqueada porque abriste esto dentro de otra app.<br><br>'+
+           '<b>Toca los tres puntos ··· arriba a la derecha y elige "Abrir en Safari"</b> (o "Abrir en el navegador").<br><br>'+
+           'En Safari sí funciona la cámara. 🪄';
+    } else if(/denied|NotAllowed|Permission/i.test(msg)){
+      html='📷 Necesito permiso para usar la cámara.<br><br>'+
+           'Cuando el navegador lo pida, toca <b>"Permitir"</b>. Si ya lo bloqueaste, ve a los ajustes del sitio y actívalo, luego recarga.';
+    } else {
+      html='No pude usar la cámara o cargar el modelo 😢<br><br><b>'+msg+'</b><br><br>Revisa la conexión a internet y el permiso de cámara, luego recarga.';
+    }
+    $('noticeTxt').innerHTML=html;
+    $('notice').style.display='flex';
+    return;
+  }
+  loader.style.display='none';
+  $('home').classList.add('hidden'); $('game').classList.remove('hidden');
+  $('gTitle').textContent=TITULOS[id];
+  $('btnSkip').style.display=(id==='tesoro')?'block':'none';
+  current=id; setStars(0); confeti=[];
+  buildSubBar(id);
+  if(SALUDOS[id]) habla(SALUDOS[id].replace('NOMBRE',N()),true);
+  if(id==='dibujo'){ trazos=[];trazoActivo=null;colorSel=4;fistT=0; loop(juegoDibujo); }
+  if(id==='figuras'){ objetivo.aciertos=0; nuevaRonda(genFiguras,figTarget); loop(juegoFiguras); }
+  if(id==='animales'){
+    showPicker('¿A dónde vamos, '+N()+'?',Object.keys(ENTORNOS).map(k=>({
+      e:ENTORNOS[k].e,label:ENTORNOS[k].label,col:ENTORNOS[k].col,
+      cb:()=>{ envSel=k; objetivo.aciertos=0;
+        habla('¡Bienvenido a la '+ENTORNOS[k].label.toLowerCase()+', '+N()+'!',true);
+        nuevaRonda(genAnimales,aniTarget); loop(juegoAnimales); }
+    })));
+  }
+  if(id==='carita'){ lastRugido=0; loop(juegoCarita); }
+  if(id==='baile'){ baileModo='poses'; ronda=0; startRitmo(105); loop(juegoBaile); nuevaPose(); }
+  if(id==='tesoro'){ tesoro=null; loop(juegoTesoro); nuevoTesoro(); }
+  if(id==='quiz'){ qIdx=0; loop(juegoQuiz); preguntar(); }
+  if(id==='torneo'){ iniciaTorneo(); }
+  if(id==='catastro'){ iniciaCatastro(); }
+}
+document.querySelectorAll('.card').forEach(b=>b.onclick=()=>abrirJuego(b.dataset.game));
+$('btnBack').onclick=()=>{
+  current=null; stopLoop(); stopRitmo();
+  ttsQ=[]; try{speechSynthesis.cancel();}catch(e){} speaking=false;
+  mascota.classList.remove('talk'); picker.style.display='none'; $('resul').style.display='none';
+  $('game').classList.add('hidden'); $('home').classList.remove('hidden');
+};
+$('btnSkip').onclick=()=>{ audio(); sndPop(); nuevoTesoro(); };
+
+/* ================= INTRO ================= */
+$('btnJugar').onclick=()=>{
+  audio();
+  const v=$('nombreIn').value.trim();
+  if(v){ nombre=v.charAt(0).toUpperCase()+v.slice(1); try{localStorage.setItem('mc_nombre',nombre);}catch(e){} }
+  $('saludoHome').textContent='✨ ¡Hola, '+N()+'! ¡Elige un juego! ✨';
+  $('intro').classList.add('hidden'); $('home').classList.remove('hidden');
+  sndFanfa();
+  habla('¡Hola '+N()+'! Soy Chispa. ¡Bienvenido al mundo de María Celeste! ¡Elige un juego!');
+};
+$('nombreIn').addEventListener('keydown',e=>{ if(e.key==='Enter') $('btnJugar').click(); });
+
+loader.style.display='none';
+</script>
+</body>
+</html>
